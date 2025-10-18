@@ -7,7 +7,7 @@ import { ReplaceUnsafeWindowPlugin } from './vite-plugin-replace'; // 导入自�
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
-    name: 'B站助手，全屏显示SC，评论显示IP属地',
+    name: '全屏显示SC，yrt自用版，固定显示10s，基于B站SC助手',
     permissions: ['storage', 'tabs'],
     host_permissions: ['*://*.bilibili.com/*'],
     icons: {

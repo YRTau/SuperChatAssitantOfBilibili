@@ -50,10 +50,60 @@ function SCList(props: SCListProps) {
     // 订阅位置变更事件
     eventBus.subscribe(POSITION_EVENT, setPosition)
 
+    // 开发环境：监听自定义测试事件
+    const handleTestSCEvent = (event: CustomEvent) => {
+      const scData = event.detail;
+      if (scData && scData.cmd === 'SUPER_CHAT_MESSAGE') {
+        const scInfo = {
+          id: scData.data.id || Date.now(),
+          uname: scData.data.user_info?.uname || '测试用户',
+          price: scData.data.price || 100,
+          message: scData.data.message || '测试消息',
+          background_color: scData.data.background_color || '#EAB400',
+          background_bottom_color: scData.data.background_bottom_color || '#EEBE5C',
+          time: scData.data.time || 300,
+          delay: 0
+        };
+        Listener(scInfo);
+      }
+    };
+
+    // 开发环境：检查window对象中的测试数据
+    const checkWindowTestData = () => {
+      const windowWithTest = window as any;
+      if (windowWithTest.__bilibili_fullscreen_sc_test) {
+        const testData = windowWithTest.__bilibili_fullscreen_sc_test;
+        if (Array.isArray(testData) && testData.length > 0) {
+          const newData = testData.shift();
+          if (newData && newData.cmd === 'SUPER_CHAT_MESSAGE') {
+            const scInfo = {
+              id: newData.data.id || Date.now(),
+              uname: newData.data.user_info?.uname || '测试用户',
+              price: newData.data.price || 100,
+              message: newData.data.message || '测试消息',
+              background_color: newData.data.background_color || '#EAB400',
+              background_bottom_color: newData.data.background_bottom_color || '#EEBE5C',
+              time: newData.data.time || 300,
+              delay: 0
+            };
+            Listener(scInfo);
+          }
+        }
+      }
+    };
+
+    // 添加事件监听
+    window.addEventListener('bilibili:sc:message', handleTestSCEvent as EventListener);
+    
+    // 定期检查window对象中的测试数据
+    const checkInterval = setInterval(checkWindowTestData, 100);
+
     return () => {
       eventBus.unsubscribe(WS_SC_EVENT, Listener)
       eventBus.unsubscribe(SIZE_EVENT, setSize)
       eventBus.unsubscribe(POSITION_EVENT, setPosition)
+      window.removeEventListener('bilibili:sc:message', handleTestSCEvent as EventListener);
+      clearInterval(checkInterval);
     }
   }, [Listener, setSize])
 
@@ -139,7 +189,13 @@ function SCList(props: SCListProps) {
                     className="progress-bg"
                     style={{
                       backgroundColor: background_bottom_color,
+                      // 新实现：使用固定的动画持续时间10秒，与useRAF中的固定显示时间保持一致
+                      animationDuration: '10s',
+                      
+                      // 原代码（已注释）：基于SC消息金额的动态动画时间
+                      /*
                       animationDuration: `${time}s`,
+                      */
                       animationDelay: `-${delay}s`,
                     }}
                   >

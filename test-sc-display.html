@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B站SC显示测试</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #000;
+      color: #fff;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .sc-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 20px;
+    }
+    .sc-item {
+      background: linear-gradient(90deg, #EAB400, #EEBE5C);
+      border-radius: 8px;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideIn 0.5s ease-out;
+      position: relative;
+      width: 400px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+    .sc-info {
+      flex: 1;
+    }
+    .sc-user {
+      font-weight: bold;
+      font-size: 16px;
+      color: #1a544b;
+      margin-bottom: 5px;
+    }
+    .sc-message {
+      font-size: 18px;
+      color: #72110E;
+      word-wrap: break-word;
+    }
+    .sc-price {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      background-color: rgba(0, 0, 0, 0.3);
+      padding: 5px 10px;
+      border-radius: 4px;
+    }
+    .sc-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.5);
+      animation: progress linear;
+    }
+    @keyframes slideIn {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    @keyframes progress {
+      from { width: 100%; }
+      to { width: 0; }
+    }
+    .controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: auto;
+    }
+    button {
+      padding: 10px 20px;
+      background-color: #EAB400;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      cursor: pointer;
+      color: #72110E;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #EEBE5C;
+    }
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script type="text/babel">
+    // 测试数据
+    const testData = {
+      cmd: 'SUPER_CHAT_MESSAGE',
+      data: {
+        background_bottom_color: '#E2B52B',
+        background_color: '#FFF1C5',
+        background_color_end: '#EEBE5C',
+        background_color_start: '#EAB400',
+        message: '测试SC消息',
+        price: 100,
+        time: 300,
+        medal_info: {
+          medal_name: '测试勋章',
+          medal_level: 10,
+          medal_color: '#1a544b'
+        },
+        user_info: {
+          uname: '测试用户'
+        }
+      }
+    };
+
+    // 模拟SC数据处理
+    let scList = [];
+    let timeouts = [];
+
+    function processData(data) {
+      const now = Date.now();
+      const scItem = {
+        id: data.data.id || Math.floor(Math.random() * 10000),
+        message: data.data.message,
+        price: data.data.price,
+        time: data.data.time,
+        addedTime: now,
+        delay: 0,
+        user: data.data.user_info?.uname || '用户',
+        medal: data.data.medal_info
+      };
+      
+      scList.push(scItem);
+      
+      // 设置自动移除
+      const timeout = setTimeout(() => {
+        scList = scList.filter(item => item.id !== scItem.id);
+        renderSCList();
+      }, scItem.time * 1000);
+      
+      timeouts.push(timeout);
+      renderSCList();
+    }
+
+    function renderSCList() {
+      const scContainer = document.querySelector('.sc-container');
+      if (!scContainer) return;
+      
+      scContainer.innerHTML = '';
+      
+      scList.forEach(item => {
+        const scItem = document.createElement('div');
+        scItem.className = 'sc-item';
+        scItem.style.background = `linear-gradient(90deg, ${item.medal?.medal_color || '#EAB400'}, #EEBE5C)`;
+        
+        const scInfo = document.createElement('div');
+        scInfo.className = 'sc-info';
+        
+        const scUser = document.createElement('div');
+        scUser.className = 'sc-user';
+        scUser.textContent = item.user;
+        if (item.medal) {
+          scUser.textContent += ` (${item.medal.medal_name} ${item.medal.medal_level}级)`;
+        }
+        
+        const scMessage = document.createElement('div');
+        scMessage.className = 'sc-message';
+        scMessage.textContent = item.message;
+        
+        const scPrice = document.createElement('div');
+        scPrice.className = 'sc-price';
+        scPrice.textContent = `${item.price}元`;
+        
+        const scProgress = document.createElement('div');
+        scProgress.className = 'sc-progress';
+        scProgress.style.animationDuration = `${item.time}s`;
+        
+        scInfo.appendChild(scUser);
+        scInfo.appendChild(scMessage);
+        scItem.appendChild(scInfo);
+        scItem.appendChild(scPrice);
+        scItem.appendChild(scProgress);
+        
+        scContainer.appendChild(scItem);
+      });
+    }
+
+    // React组件
+    function App() {
+      return (
+        <>
+          <div className="sc-container"></div>
+          <div className="controls">
+            <button onClick={() => {
+              const messageInput = document.getElementById('message-input');
+              const priceInput = document.getElementById('price-input');
+              const timeInput = document.getElementById('time-input');
+              
+              const customData = {
+                ...testData,
+                data: {
+                  ...testData.data,
+                  message: messageInput.value || '默认测试消息',
+                  price: parseInt(priceInput.value) || 100,
+                  time: parseInt(timeInput.value) || 300
+                }
+              };
+              
+              processData(customData);
+            }}>
+              发送测试SC
+            </button>
+            <label>
+              消息内容: 
+              <input id="message-input" type="text" placeholder="输入SC消息" defaultValue="测试SC消息" />
+            </label>
+            <label>
+              价格(元): 
+              <input id="price-input" type="number" placeholder="输入价格" defaultValue="100" min="1" />
+            </label>
+            <label>
+              显示时间(秒): 
+              <input id="time-input" type="number" placeholder="输入显示时间" defaultValue="300" min="1" />
+            </label>
+            <button onClick={() => {
+              // 清除所有超时
+              timeouts.forEach(timeout => clearTimeout(timeout));
+              timeouts = [];
+              scList = [];
+              renderSCList();
+            }}>
+              清除所有SC
+            </button>
+            <button onClick={() => {
+              // 发送多条测试SC
+              for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                  const randomPrice = Math.floor(Math.random() * 500) + 10;
+                  const randomTime = Math.floor(Math.random() * 600) + 60;
+                  
+                  processData({
+                    ...testData,
+                    data: {
+                      ...testData.data,
+                      id: Math.floor(Math.random() * 100000),
+                      message: `批量测试SC ${i+1}`,
+                      price: randomPrice,
+                      time: randomTime
+                    }
+                  });
+                }, i * 500);
+              }
+            }}>
+              批量发送SC
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    // 渲染应用 - 使用React 18的createRoot API
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

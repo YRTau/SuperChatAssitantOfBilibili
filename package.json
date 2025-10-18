@@ -64,5 +64,18 @@
     "{components,entrypoints,utils,constant}/**/*.{js,jsx,tsx,ts}": [
       "eslint --fix"
     ]
-  }
+  },
+  "main": "eslint.config.js",
+  "directories": {
+    "test": "test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eeelester/bilibili-fullscreen-sc.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/eeelester/bilibili-fullscreen-sc/issues"
+  },
+  "homepage": "https://github.com/eeelester/bilibili-fullscreen-sc#readme"
 }

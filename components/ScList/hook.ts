@@ -95,13 +95,25 @@ function useMove(ref: propRef, scDocument: Document, initialPosition: PositionEn
 
 function useRAF(setScList: React.Dispatch<React.SetStateAction<ScInfo[]>>) {
   const animationId = useRef<number>()
+  // 设置固定的显示时间（毫秒），这里设置为10秒
+  const FIXED_DISPLAY_TIME = 10000
 
   useEffect(() => {
     const loop = () => {
       const currentTime = Date.now() // 当前时间
+      
+      // 新实现：固定时间显示
+      // 忽略原始的time属性，所有消息都显示固定时间
+      setScList(prev =>
+        prev.filter(item => currentTime - item.addedTime < FIXED_DISPLAY_TIME), // 过滤掉超时的项
+      )
+      
+      // 原代码（已注释）：基于SC消息金额的动态显示时间
+      /*
       setScList(prev =>
         prev.filter(item => currentTime - item.addedTime < (item.time - item.delay) * 1000), // 过滤掉超时的项
       )
+      */
 
       animationId.current = requestAnimationFrame(loop)
     }
